@@ -9,3 +9,6 @@ venv/
 .gradio/
 data/processed/*.db
 .vscode/
+
+# companies removed in the app
+data/removed_datasets/

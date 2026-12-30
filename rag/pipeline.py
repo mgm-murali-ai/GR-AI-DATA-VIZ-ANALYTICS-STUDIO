@@ -4,9 +4,10 @@ from ntpath import join
 from pathlib import Path
 from xml.parsers.expat import model
 from pypdf import PdfReader 
+from rag.readers import html_text, pptx_text
 from rag.recursive_chunker import recursive_split_text 
 from rag.embedding_generator import generate_embeddings 
-from rag.vector_store import replace_document 
+from rag.vector_store import ALL, replace_document 
 from rag.retriever import hybrid_search
 from rag.llm import generate_answer
 
@@ -16,8 +17,12 @@ from rag.llm import generate_answer
 
 def extract_text(name,data):
     ext = Path(name).suffix.lower()
-    if ext == ".txt":
+    if ext in (".txt", ".md"):
         return data.decode("utf-8", errors="replace")
+    elif ext in (".html", ".htm"):
+        return html_text(data)
+    elif ext == ".pptx":
+        return pptx_text(data)
     elif ext == ".pdf":
         pdf = PdfReader(io.BytesIO(data))
         return "\n".join(page.extract_text() or "" for page in pdf.pages)
@@ -25,19 +30,21 @@ def extract_text(name,data):
         try:
             from docx import Document
             document = Document(io.BytesIO(data))
-            extracted_text = "\n".join(
-                paragraph.text
-                for paragraph in document.paragraphs
-            )
-            return extracted_text
+            lines = []
+            for block in document.iter_inner_content():      # paragraphs and tables, in order
+                if hasattr(block, "rows"):                  # a table: one line per row
+                    lines += [" | ".join(cell.text for cell in row.cells) for row in block.rows]
+                else:
+                    lines.append(block.text)
+            return "\n".join(lines)
         except (ImportError, OSError) as exc:
             raise ValueError(
                 "python-docx could not be loaded (Windows may have blocked it). "
-                "Please upload a TXT or PDF instead."
+                "Please upload a TXT, MD or PDF instead."
             ) from exc
     else:
         raise ValueError(
-            "Unsupported file format. Please upload a TXT, PDF, or DOCX file."
+            "Unsupported file format. Please upload a TXT, MD, PDF, DOCX, HTML, or PPTX file."
         )
 
 #2. Document Ingestion PIPELINE
@@ -55,8 +62,8 @@ def ingest(name, data):
 
 #3. RAG QA PIPELINE
 
-def ask(question,provider, top_k=4,model='llama3.2:3b'):
-    results = hybrid_search(question,top_k)
+def ask(question,provider, top_k=4,model='llama3.2:3b', company=ALL):
+    results = hybrid_search(question,top_k,company)
     if not results:
         return (
             'I could not find relabvent information',

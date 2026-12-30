@@ -2,7 +2,7 @@
 import re
 import numpy as np
 from rag.embedding_generator import generate_embeddings
-from rag.vector_store import get_chunks
+from rag.vector_store import ALL, get_chunks
 
 
 def cosine(a,b):
@@ -14,8 +14,8 @@ def keyword_score(query, text):
     c = set(re.findall(r"\b\w+\b", text.lower()))
     return len(q & c)/len(q) if q else 0.0
 
-def hybrid_search(query, top_k=4):
-    docs = get_chunks()  # Assuming get_chunks() is the function to retrieve document chunks
+def hybrid_search(query, top_k=4, company=ALL):
+    docs = get_chunks(company)  # only the chosen company's chunks
     if not docs:
         return []
     qv = generate_embeddings([query])[0]
