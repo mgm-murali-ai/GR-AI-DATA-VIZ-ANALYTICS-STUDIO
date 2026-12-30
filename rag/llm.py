@@ -16,7 +16,7 @@ def generate_answer(question, context, provider = "ollama(local)", model = "llam
     name = provider.lower().replace(" ", "")
     if name in ("ollama", "ollama(local)"):
         import ollama
-        result = ollama.generate(model=model, prompt=prompt, options={"temperature": 0.1})
+        result = ollama.generate(model=model, prompt=prompt, options={"temperature": 0.1, "num_ctx": 8192})   # room for 12+ chunks
         return result['response'].strip()
     if name.startswith("openai"):
         from openai import OpenAI

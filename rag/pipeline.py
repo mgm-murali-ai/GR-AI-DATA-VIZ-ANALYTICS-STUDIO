@@ -62,7 +62,7 @@ def ingest(name, data):
 
 #3. RAG QA PIPELINE
 
-def ask(question,provider, top_k=4,model='llama3.2:3b', company=ALL):
+def ask(question,provider, top_k=12,model='llama3.2:3b', company=ALL):
     results = hybrid_search(question,top_k,company)
     if not results:
         return (

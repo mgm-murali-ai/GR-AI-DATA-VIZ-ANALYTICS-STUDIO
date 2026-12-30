@@ -36,7 +36,7 @@ def build_settings():
                                   "and the retrieved text are sent to that service.")
     company = gr.Dropdown([ALL, *get_companies(), UPLOADS], value=ALL, label="Company",
                           interactive=True)
-    top_k = gr.Slider(1, 8, value=4, step=1, label="Retrieved chunks (Top-K)")
+    top_k = gr.Slider(1, 16, value=12, step=1, label="Retrieved chunks (Top-K)")
     provider.change(lambda p: (gr.update(visible=p == LOCAL), gr.update(visible=p == CLOUD)),
                     provider, [local_model, cloud_model])
     return provider, local_model, cloud_model, company, top_k
