@@ -1,0 +1,20 @@
+# tested with Python 3.15 and these versions or newer
+
+# app and visualization
+gradio>=6.34
+pandas>=3.0
+numpy>=2.5
+matplotlib>=3.11
+seaborn>=0.13
+pillow
+
+# local models (Ollama itself is installed separately, see README.md)
+ollama>=0.6
+httpx>=0.28
+
+# Naive RAG
+sentence-transformers>=6.3
+langchain-text-splitters>=1.2
+pypdf>=7.3
+python-docx>=1.2
+openai>=3.0        # only for the cloud option
